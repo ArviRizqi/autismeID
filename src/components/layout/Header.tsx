@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
+import { FEATURES } from '../../config/features'
 import { Button } from '../ui/Button'
 import { AccessibilityBar } from './AccessibilityBar'
 import { LogoMark } from './Logo'
@@ -8,6 +9,8 @@ interface NavItem {
   label: string
   /** tautan ke bagian di beranda (bukan halaman) */
   anchor?: boolean
+  /** true bila fitur belum dibuka: tampil dengan label "segera" */
+  soon?: boolean
 }
 
 const nav: NavItem[] = [
@@ -15,8 +18,8 @@ const nav: NavItem[] = [
   { to: '/#langkah', label: 'Langkah setelah skrining', anchor: true },
   { to: '/#mitos', label: 'Mitos dan fakta', anchor: true },
   { to: '/ai', label: 'Eksperimen AI' },
-  { to: '/chat', label: 'Tanya AI' },
-  { to: '/direktori', label: 'Direktori layanan' },
+  { to: '/chat', label: 'Tanya AI', soon: !FEATURES.chat },
+  { to: '/direktori', label: 'Direktori layanan', soon: !FEATURES.directory },
 ]
 
 const linkBase = 'inline-flex min-h-touch items-center text-[0.9375rem] font-medium text-ink no-underline hover:text-primary'
@@ -46,6 +49,7 @@ export function Header() {
                   }
                 >
                   {item.label}
+                  {item.soon && <span className="ml-1.5 rounded-full bg-tint px-2 py-0.5 text-[0.75rem] font-semibold text-ink-3">segera</span>}
                 </NavLink>
               ),
             )}

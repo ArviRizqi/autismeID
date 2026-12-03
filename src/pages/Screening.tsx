@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Eyebrow, Page } from '../components/ui/Section'
+import { FEATURES } from '../config/features'
 import { MCHAT_SOURCE, OFFICIAL_ITEMS, SCREENING_READY } from '../data/screening'
 import { screeningLevelCopy } from '../lib/levels'
 import { MCHAT_ITEM_COUNT, mchatLevel, mchatScore, type Answer } from '../lib/scoring'
@@ -32,9 +33,11 @@ function Result({ score, onRestart }: { score: number; onRestart: () => void }) 
       </p>
       <div className="mb-6 flex flex-wrap gap-3">
         <Button to="/#langkah">Lihat langkah berikutnya</Button>
-        <Button to="/direktori" variant="secondary">
-          Cari layanan
-        </Button>
+        {FEATURES.directory && (
+          <Button to="/direktori" variant="secondary">
+            Cari layanan
+          </Button>
+        )}
         <Button variant="secondary" onClick={() => window.print()}>
           Cetak ringkasan
         </Button>

@@ -26,6 +26,14 @@ Batas yang berlaku lewat proxy Vercel: isi permintaan sekitar 4,5 MB (foto di at
 
 Rahasia lain (`GEMINI_API_KEY`, `ADMIN_TOKEN`, kunci Supabase) hanya ada di Secrets Space, tidak pernah di repo ini.
 
+## Saklar fitur ("Akan datang")
+
+`src/config/features.ts` mengatur fitur yang belum dibuka: `chat`, `faq`, `directory`. Bila `false`, rutenya menampilkan
+halaman "Akan datang" (`pages/ComingSoon.tsx`), tautan menu diberi label "segera", dan tombol yang mengarah ke sana
+disembunyikan. Kode `Chat.tsx`, `Faq.tsx`, `Directory.tsx` tetap utuh. Untuk membuka: ubah nilainya menjadi `true`, jalankan
+`npm run build`, deploy. Buka `chat` setelah dokumen terunggah dan jawabannya kamu uji; buka `directory` hanya bila
+`src/data/directory.ts` berisi entri yang sudah diverifikasi.
+
 ## Skrining M-CHAT-R/F
 
 Skor dihitung dengan algoritma resmi (`src/lib/scoring.ts`): butir 2, 5, 12 berisiko bila "Ya", 17 butir lain bila "Tidak"; 0-2 rendah, 3-7 sedang (perlu wawancara tindak lanjut), 8-20 tinggi.

@@ -36,6 +36,15 @@ export interface AdminStatus {
   new_questions_today: number
   daily_limit: number
   faq_min_hits: number
+  model?: string
+  last_llm_error?: { at: string; message: string } | null
+}
+
+export interface LlmTestResult {
+  ok: boolean
+  model: string
+  status?: number | null
+  message: string
 }
 
 export interface AdminQa {
@@ -81,5 +90,6 @@ export const adminApi = {
   removeDoc: (t: string, id: string) => call<{ message: string }>(t, `/api/documents/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   qa: async (t: string) => (await call<{ items: AdminQa[] }>(t, '/api/qa')).items,
   removeQa: (t: string, id: string) => call<{ message: string }>(t, `/api/qa/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  llmTest: (t: string) => call<LlmTestResult>(t, '/api/admin/llm-test', { method: 'POST' }),
   purgeQa: (t: string) => call<{ message: string }>(t, '/api/qa/purge', { method: 'POST' }),
 }

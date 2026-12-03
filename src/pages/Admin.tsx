@@ -3,7 +3,7 @@ import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Page } from '../components/ui/Section'
-import { adminApi, AdminError, type AdminDoc, type AdminQa, type AdminStatus } from '../lib/api/admin'
+import { adminApi, AdminError, type AdminDoc, type AdminQa, type AdminStatus, type LlmTestResult } from '../lib/api/admin'
 
 const fmt = (n: number) => n.toLocaleString('id-ID')
 
@@ -14,6 +14,7 @@ export default function Admin() {
   const [docs, setDocs] = useState<AdminDoc[]>([])
   const [qa, setQa] = useState<AdminQa[]>([])
   const [busy, setBusy] = useState(false)
+  const [llm, setLlm] = useState<LlmTestResult | null>(null)
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null)
 
   // Halaman ini tidak untuk umum: jangan diindeks mesin pencari.
@@ -65,6 +66,20 @@ export default function Admin() {
     }
   }
 
+  const testLlm = async () => {
+    setBusy(true)
+    setNote(null)
+    setLlm(null)
+    try {
+      setLlm(await adminApi.llmTest(token.trim()))
+      await refresh(token.trim())
+    } catch (err) {
+      fail(err)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const upload = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const form = e.currentTarget
@@ -82,7 +97,7 @@ export default function Admin() {
     return (
       <Page width="narrow">
         <h1 className="mb-3 text-h1 text-primary">Admin pengetahuan</h1>
-        <p className="mb-6 text-ink-2">Masukkan token admin (ADMIN_TOKEN yang diatur di Secrets server).</p>
+        <p className="mb-6 text-ink-2">Masukkan token admin yang diatur di Secrets server.</p>
         <form onSubmit={login} className="flex max-w-[28rem] flex-col gap-3">
           <label htmlFor="tok" className="text-small font-semibold">Token admin</label>
           <input id="tok" type="password" className="field" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" />
@@ -117,6 +132,24 @@ export default function Admin() {
             <li className={overCap ? 'text-danger-text' : ''}>Ukuran: <strong>{fmt(status.tokens)}</strong> dari {fmt(status.max_tokens)} token (perkiraan)</li>
             <li>Pertanyaan baru hari ini: <strong>{status.new_questions_today}</strong> dari {status.daily_limit}</li>
           </ul>
+          <div className="mt-4 border-t border-line pt-4">
+            <p className="mb-2 text-small text-ink-2">
+              Model: <strong>{status.model ?? '-'}</strong>
+            </p>
+            <Button size="sm" variant="secondary" disabled={busy} onClick={() => void testLlm()}>
+              Tes koneksi Gemini
+            </Button>
+            {llm && (
+              <p role="status" className={`mt-3 break-words rounded-md px-3 py-2 text-small ${llm.ok ? 'bg-ok-bg text-ok-text' : 'bg-danger-bg text-danger-text'}`}>
+                {llm.ok ? 'Berhasil' : `Gagal${llm.status ? ` (HTTP ${llm.status})` : ''}`}: {llm.message}
+              </p>
+            )}
+            {status.last_llm_error && (
+              <p className="mt-3 break-words text-caption text-ink-3">
+                Galat terakhir saat menjawab ({status.last_llm_error.at}): {status.last_llm_error.message}
+              </p>
+            )}
+          </div>
           {status.documents_need_reupload > 0 && (
             <p className="mt-3 rounded-md bg-warn-bg px-3 py-2 text-warn-text">
               {status.documents_need_reupload} dokumen lama belum punya teks per halaman dan tidak dibaca. Unggah ulang PDF-nya, lalu hapus yang lama.

@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
+import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Eyebrow, Section } from '../components/ui/Section'
+import { FEATURES } from '../config/features'
 import { aiSteps, ageSigns, myths, stats, steps } from '../data/content'
 
 const pathCard =
@@ -153,11 +155,15 @@ export default function Home() {
         <Card tone="tint" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 !py-5">
           <p className="min-w-[min(22rem,100%)] flex-[1_1_22rem]">
             <strong>Cari layanan di wilayah Anda:</strong> Puskesmas, dokter tumbuh kembang, psikolog anak, terapi, dan
-            sekolah inklusif.
+            sekolah inklusif.{!FEATURES.directory && ' Direktori kami sedang disiapkan; mulailah dari Puskesmas terdekat.'}
           </p>
-          <Button to="/direktori" size="sm">
-            Buka direktori layanan
-          </Button>
+          {FEATURES.directory ? (
+            <Button to="/direktori" size="sm">
+              Buka direktori layanan
+            </Button>
+          ) : (
+            <Badge tone="neutral">Direktori segera hadir</Badge>
+          )}
         </Card>
       </Section>
 
@@ -199,12 +205,17 @@ export default function Home() {
           <div className="min-w-[min(17.5rem,100%)] flex-[1_1_17.5rem]">
             <h3 className="mb-2 text-h3">Chat yang menyebut sumbernya</h3>
             <p className="mb-2 text-ink-2">
-              Asisten kami menjawab dari paper rujukan, lengkap dengan sumbernya, dan menolak menebak bila sumber tidak
-              cukup.
+              {FEATURES.chat
+                ? 'Asisten kami menjawab dari paper rujukan, lengkap dengan sumbernya, dan menolak menebak bila sumber tidak cukup.'
+                : 'Sedang kami uji. Saat dibuka, asisten hanya menjawab dari paper rujukan, lengkap dengan sumbernya, dan menolak menebak bila sumber tidak cukup.'}
             </p>
-            <Button to="/chat" variant="ghost">
-              Tanya AutismeID →
-            </Button>
+            {FEATURES.chat ? (
+              <Button to="/chat" variant="ghost">
+                Tanya AutismeID →
+              </Button>
+            ) : (
+              <Badge tone="neutral">Segera hadir</Badge>
+            )}
           </div>
         </div>
       </Section>
