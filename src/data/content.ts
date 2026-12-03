@@ -16,7 +16,7 @@ export const stats = [
   },
   {
     value: '82,35% · 89,68%',
-    text: 'sensitivitas dan spesifisitas M-CHAT versi Indonesia (versi awal, bukan M-CHAT-R/F) pada anak usia 18 sampai 48 bulan di RS Sanglah, Bali. Artinya skrining bisa terlewat atau keliru, jadi hasilnya selalu perlu dikonfirmasi tenaga kesehatan.',
+    text: 'sensitivitas dan spesifisitas M-CHAT versi Indonesia (versi awal, bukan M-CHAT-R/F; batas lebih dari 6 butir gagal) pada anak usia 18 sampai 48 bulan di RS Sanglah, Bali. Artinya skrining bisa terlewat atau keliru, jadi hasilnya selalu perlu dikonfirmasi tenaga kesehatan.',
     source: 'Paediatrica Indonesiana, studi diagnostik di RS Sanglah, Denpasar',
   },
 ]

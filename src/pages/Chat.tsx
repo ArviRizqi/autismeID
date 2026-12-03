@@ -7,12 +7,6 @@ import { Page } from '../components/ui/Section'
 import { useChat } from '../hooks/useChat'
 import { isMockApi } from '../lib/api/client'
 
-const suggestions = [
-  'Apa itu M-CHAT-R/F, dan untuk anak usia berapa?',
-  'Apakah autisme bisa dideteksi dari foto wajah?',
-  'Apa bedanya skrining dan diagnosis?',
-]
-
 const rules = [
   ['Hanya dari sumber.', 'Jawaban disusun dari paper dan dokumen yang sudah kami pilih, dan setiap klaim diberi nomor sumber.'],
   ['Berani bilang tidak tahu.', 'Bila sumber tidak cukup, chat menolak menebak dan menyarankan Anda bertanya kepada tenaga kesehatan.'],
@@ -24,6 +18,7 @@ const rules = [
 export default function Chat() {
   const { messages, loading, error, send, retry, reset } = useChat()
   const [draft, setDraft] = useState('')
+  const [rulesOpen, setRulesOpen] = useState(true)
   const endRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -58,16 +53,10 @@ export default function Chat() {
         <section aria-label="Percakapan" className="min-w-0 flex-[1_1_40rem] rounded-xl border border-line bg-surface p-[clamp(1.25rem,4vw,2rem)]">
           <div className="mb-6 min-h-[12rem]" aria-live="polite" aria-relevant="additions">
             {messages.length === 0 && !loading && (
-              <div>
-                <p className="mb-3 text-ink-2">Mulai dengan salah satu pertanyaan ini, atau tulis sendiri:</p>
-                <div className="flex flex-wrap gap-2">
-                  {suggestions.map((s) => (
-                    <Button key={s} variant="secondary" size="sm" onClick={() => void send(s)} className="text-left">
-                      {s}
-                    </Button>
-                  ))}
-                </div>
-              </div>
+              <p className="text-ink-2">
+                Tulis pertanyaan Anda di kolom bawah. Pertanyaan dasar, seperti M-CHAT-R/F, foto wajah, serta skrining dan diagnosis,
+                sudah dijawab di <Link to="/#faq">bagian FAQ</Link> di beranda.
+              </p>
             )}
 
             <div className="flex flex-col gap-6">
@@ -107,7 +96,7 @@ export default function Chat() {
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 maxLength={500}
-                placeholder="Contoh: Apa bedanya skrining dan diagnosis?"
+                placeholder="Tulis pertanyaan tentang autisme atau skrining"
                 className="field min-w-0 flex-[1_1_20rem]"
                 autoComplete="off"
               />
@@ -117,8 +106,8 @@ export default function Chat() {
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <p className="text-caption text-ink-3">
-                Jangan memasukkan nama lengkap, alamat, atau data pribadi anak. Pertanyaan umum disimpan dan bisa tampil di{' '}
-                <Link to="/faq">halaman FAQ</Link>; pertanyaan yang tampak pribadi tidak disimpan.
+                Jangan memasukkan nama lengkap, alamat, atau data pribadi anak. Pertanyaan umum disimpan agar pertanyaan yang sama dijawab lebih cepat;
+                pertanyaan yang tampak pribadi tidak disimpan.
               </p>
               {messages.length > 0 && (
                 <Button variant="ghost" onClick={reset}>
@@ -131,14 +120,27 @@ export default function Chat() {
 
         <aside className="flex min-w-0 flex-[1_1_20rem] flex-col gap-4">
           <Card>
-            <h2 className="mb-3.5 text-h4">Aturan chat ini</h2>
-            <ol className="m-0 flex list-decimal flex-col gap-2.5 pl-5">
-              {rules.map(([title, body]) => (
-                <li key={title}>
-                  <strong>{title}</strong> {body}
-                </li>
-              ))}
-            </ol>
+            <h2 className="m-0 text-h4">
+              <button
+                type="button"
+                aria-expanded={rulesOpen}
+                aria-controls="aturan-chat"
+                onClick={() => setRulesOpen((v) => !v)}
+                className="flex min-h-touch w-full items-center justify-between gap-3 bg-transparent p-0 text-left font-[inherit] text-[inherit] text-primary"
+              >
+                <span>Aturan chat ini</span>
+                <span className="text-small font-semibold">{rulesOpen ? 'Sembunyikan ▲' : 'Tampilkan ▼'}</span>
+              </button>
+            </h2>
+            {rulesOpen && (
+              <ol id="aturan-chat" className="m-0 mt-3 flex list-decimal flex-col gap-2.5 pl-5">
+                {rules.map(([title, body]) => (
+                  <li key={title}>
+                    <strong>{title}</strong> {body}
+                  </li>
+                ))}
+              </ol>
+            )}
           </Card>
           <Card>
             <h2 className="mb-2 text-h4">Butuh orang, bukan chatbot?</h2>

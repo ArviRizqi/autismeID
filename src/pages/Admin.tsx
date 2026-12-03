@@ -164,7 +164,7 @@ export default function Admin() {
             <h2 id="h-up" className="mb-3 text-h4">Tambah dokumen</h2>
             <form onSubmit={upload} className="flex flex-col gap-3">
               <label className="text-small font-semibold" htmlFor="f-file">Berkas (PDF, DOCX, TXT, MD, HTML; maks. 4 MB)</label>
-              <input id="f-file" name="file" type="file" accept=".pdf,.docx,.txt,.md,.html,.htm" className="field" />
+              <input id="f-file" name="file" type="file" accept=".pdf,.docx,.txt,.md,.html,.htm" className="" />
               <label className="text-small font-semibold" htmlFor="f-title">Judul (opsional)</label>
               <input id="f-title" name="title" className="field" />
               <label className="text-small font-semibold" htmlFor="f-auth">Penulis</label>
@@ -243,8 +243,8 @@ export default function Admin() {
             </Button>
           </div>
           <p className="mb-3 text-caption text-ink-3">
-            Hanya pertanyaan umum yang disimpan. Yang ditanyakan minimal {status?.faq_min_hits ?? 2} kali tampil di halaman FAQ publik. Hapus
-            jawaban yang keliru supaya dibuat ulang saat ditanyakan lagi.
+            Hanya pertanyaan umum yang disimpan, supaya pertanyaan yang sama dijawab lebih cepat. Hapus jawaban yang keliru supaya
+            dibuat ulang saat ditanyakan lagi.
           </p>
           {qa.length === 0 && <p className="text-ink-3">Belum ada jawaban tersimpan.</p>}
           <ul className="m-0 flex list-none flex-col gap-2.5 p-0">

@@ -56,6 +56,7 @@ export default {
         const v = upstream.headers.get(name)
         if (v) out.set(name, v)
       }
+      out.set('Cache-Control', 'no-store')
       return new Response(upstream.body, { status: upstream.status, headers: out })
     } catch (err) {
       const timedOut = err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')

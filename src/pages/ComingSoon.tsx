@@ -13,7 +13,7 @@ const copy: Record<Variant, { title: string; lead: string; body: string[]; alt: 
       'Saat dibuka nanti, asisten hanya menjawab dari dokumen rujukan yang kami pilih, menampilkan halaman dan kutipannya, dan menolak menjawab bila sumbernya tidak cukup. Ia tidak mendiagnosis anak.',
     ],
     alt: [
-      { to: '/#mitos', label: 'Baca mitos dan fakta' },
+      { to: '/#faq', label: 'Baca pertanyaan yang sering diajukan' },
       { to: '/skrining', label: 'Mulai skrining' },
     ],
   },
@@ -22,7 +22,7 @@ const copy: Record<Variant, { title: string; lead: string; body: string[]; alt: 
     lead: 'Daftar ini akan disusun dari pertanyaan umum yang paling sering diajukan di Tanya AutismeID.',
     body: ['Karena Tanya AutismeID belum dibuka, daftarnya belum ada. Halaman ini akan terisi setelah fitur itu berjalan.'],
     alt: [
-      { to: '/#mitos', label: 'Baca mitos dan fakta' },
+      { to: '/#faq', label: 'Baca pertanyaan yang sering diajukan' },
       { to: '/#tanda', label: 'Kenali tanda' },
     ],
   },

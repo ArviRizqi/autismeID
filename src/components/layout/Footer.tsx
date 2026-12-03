@@ -22,7 +22,7 @@ export function Footer() {
             <p className="mb-2 font-bold text-white">Jelajahi</p>
             <Link to="/skrining" className={linkCls}>Skrining</Link>
             <Link to="/#tanda" className={linkCls}>Kenali tanda</Link>
-            <Link to="/#mitos" className={linkCls}>Mitos dan fakta</Link>
+            <Link to="/#faq" className={linkCls}>FAQ</Link>
             <Link to="/direktori" className={linkCls}>Direktori layanan{!FEATURES.directory && <span className="ml-2 text-caption opacity-80">(segera)</span>}</Link>
           </nav>
           <nav aria-label="Transparansi" className="min-w-[min(10rem,100%)] flex-[1_1_10rem]">
@@ -30,7 +30,6 @@ export function Footer() {
             <Link to="/ai" className={linkCls}>Eksperimen AI</Link>
             <Link to="/model-card" className={linkCls}>Model card</Link>
             <Link to="/chat" className={linkCls}>Tanya AI{!FEATURES.chat && <span className="ml-2 text-caption opacity-80">(segera)</span>}</Link>
-            {FEATURES.faq && <Link to="/faq" className={linkCls}>Pertanyaan umum</Link>}
           </nav>
           {hasContact && (
             <div className="min-w-[min(12rem,100%)] flex-[1_1_12rem]">

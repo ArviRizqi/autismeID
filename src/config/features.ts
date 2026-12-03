@@ -9,6 +9,6 @@
  */
 export const FEATURES = {
   chat: true,
-  faq: false,
+  faq: true,
   directory: false,
 } as const

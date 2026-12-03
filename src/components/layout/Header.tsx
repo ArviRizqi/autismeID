@@ -14,9 +14,9 @@ interface NavItem {
 }
 
 const nav: NavItem[] = [
-  { to: '/#tanda', label: 'Kenali tanda', anchor: true },
-  { to: '/#langkah', label: 'Langkah setelah skrining', anchor: true },
-  { to: '/#mitos', label: 'Mitos dan fakta', anchor: true },
+  { to: '/#tanda', label: 'Gejala', anchor: true },
+  { to: '/#langkah', label: 'Panduan', anchor: true },
+  { to: '/#faq', label: 'FAQ', anchor: true },
   { to: '/ai', label: 'Eksperimen AI' },
   { to: '/chat', label: 'Tanya AI', soon: !FEATURES.chat },
   { to: '/direktori', label: 'Direktori layanan', soon: !FEATURES.directory },

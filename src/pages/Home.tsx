@@ -1,15 +1,38 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { RichText } from '../components/chat/RichText'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Eyebrow, Section } from '../components/ui/Section'
 import { FEATURES } from '../config/features'
-import { aiSteps, ageSigns, myths, stats, steps } from '../data/content'
+import { aiSteps, ageSigns, stats, steps } from '../data/content'
+import { baseFaq } from '../data/faq'
+
+/** Lima pertanyaan di bagian FAQ, urut seperti di sini. Tulis persis seperti `question` di src/data/faq.ts. */
+const HOME_QUESTIONS = [
+  'Apa bedanya skrining dan diagnosis?',
+  'Apa itu M-CHAT-R/F, dan untuk anak usia berapa?',
+  'Apakah vaksin menyebabkan autisme?',
+  'Apakah autisme bisa disembuhkan?',
+  'Apakah autisme bisa dideteksi dari foto wajah?',
+]
+const homeFaq = HOME_QUESTIONS.map((q) => baseFaq.find((f) => f.question === q)).filter((f): f is (typeof baseFaq)[number] => Boolean(f))
 
 const pathCard =
   'block rounded-lg p-6 no-underline'
 
 export default function Home() {
+  const [faqOpen, setFaqOpen] = useState<Set<string>>(new Set())
+  const allFaqOpen = faqOpen.size === homeFaq.length
+  const toggleFaq = (q: string) =>
+    setFaqOpen((prev) => {
+      const next = new Set(prev)
+      if (next.has(q)) next.delete(q)
+      else next.add(q)
+      return next
+    })
+
   return (
     <>
       {/* Hero */}
@@ -48,7 +71,7 @@ export default function Home() {
               <span className="block text-ink-2">Terapi, sekolah inklusif, dan dukungan untuk keluarga.</span>
               <span className="mt-3 block font-semibold text-accent">Lihat panduan →</span>
             </Link>
-            <Link to="/#mitos" className={`${pathCard} border border-line bg-surface text-ink hover:text-ink`}>
+            <Link to="/#faq" className={`${pathCard} border border-line bg-surface text-ink hover:text-ink`}>
               <span className="mb-1.5 block font-display text-h3 font-semibold">Memahami autisme dan neurodiversitas</span>
               <span className="block text-ink-2">Penjelasan yang akurat, dengan sumber yang bisa diperiksa.</span>
               <span className="mt-3 block font-semibold text-accent">Mulai belajar →</span>
@@ -167,20 +190,66 @@ export default function Home() {
         </Card>
       </Section>
 
-      {/* Mitos dan fakta */}
-      <Section id="mitos" labelledBy="h-mitos">
-        <h2 id="h-mitos" className="mb-9 text-h2 text-primary">Mitos dan fakta</h2>
+      {/* FAQ */}
+      <Section id="faq" labelledBy="h-faq">
+        <h2 id="h-faq" className="mb-3 text-h2 text-primary">Pertanyaan yang sering diajukan</h2>
+        <p className="mb-6 max-w-[45rem] text-ink-2">
+          Lima pertanyaan paling umum, dijawab dari sumber yang kami cantumkan. Klik pertanyaan untuk membuka atau menutup jawabannya.
+        </p>
+        <div className="mb-3 flex justify-end">
+          <button
+            type="button"
+            onClick={() => setFaqOpen(allFaqOpen ? new Set() : new Set(homeFaq.map((f) => f.question)))}
+            className="inline-flex min-h-touch items-center rounded-full border-[1.5px] border-line-input bg-transparent px-4 text-small font-semibold text-primary"
+          >
+            {allFaqOpen ? 'Tutup semua' : 'Buka semua'}
+          </button>
+        </div>
         <div className="border-t border-line">
-          {myths.map((m) => (
-            <div key={m.myth} className="flex flex-wrap gap-x-10 gap-y-3 border-b border-line py-6">
-              <p className="min-w-[min(17.5rem,100%)] flex-[1_1_17.5rem] font-display text-h3 font-medium text-ink-3">“{m.myth}”</p>
-              <div className="min-w-[min(23.75rem,100%)] flex-[1_1_23.75rem]">
-                <p className="mb-1 text-caption font-bold uppercase tracking-[0.06em] text-accent">Fakta</p>
-                <p>{m.fact}</p>
-                <p className="mt-2 text-caption text-ink-3">Sumber: {m.source}</p>
+          {homeFaq.map((f, i) => {
+            const isOpen = faqOpen.has(f.question)
+            const panelId = `faq-${i + 1}`
+            return (
+              <div key={f.question} className="flex flex-wrap gap-x-10 gap-y-3 border-b border-line py-6">
+                <h3 className="m-0 min-w-[min(17.5rem,100%)] flex-[1_1_17.5rem]">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => toggleFaq(f.question)}
+                    className="flex w-full items-start justify-between gap-4 bg-transparent p-0 text-left font-display text-h3 font-medium text-ink-3 hover:text-primary"
+                  >
+                    <span>{f.question}</span>
+                    <span
+                      aria-hidden="true"
+                      className="mt-1 inline-flex h-7 w-7 flex-none items-center justify-center rounded-full border-[1.5px] border-line-input text-[1.125rem] font-semibold leading-none text-primary"
+                    >
+                      {isOpen ? '−' : '+'}
+                    </span>
+                  </button>
+                </h3>
+                <div id={panelId} hidden={!isOpen} className="width-full flex-[1_1_100%]">
+                  <p className="mb-1 text-caption font-bold uppercase tracking-[0.06em] text-accent">Jawaban</p>
+                  <RichText text={f.answer} />
+                  <p className="mt-3 text-caption text-ink-3">
+                    Sumber:{' '}
+                    {f.sources.map((src, j) => (
+                      <span key={src.title}>
+                        {j > 0 && '; '}
+                        {src.url ? (
+                          <a href={src.url} target="_blank" rel="noopener noreferrer">
+                            {src.title}
+                          </a>
+                        ) : (
+                          src.title
+                        )}
+                      </span>
+                    ))}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </Section>
 
