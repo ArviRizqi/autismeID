@@ -7,7 +7,7 @@
  * Batas platform Vercel yang berlaku di sini: isi permintaan maksimal sekitar 4,5 MB dan waktu eksekusi
  * mengikuti maxDuration di vercel.json.
  */
-import { buildTarget, isValidBackend } from './_target'
+import { buildTarget, isValidBackend } from './_target.js'
 
 const FORWARD_REQUEST_HEADERS = ['content-type', 'accept', 'authorization']
 const FORWARD_RESPONSE_HEADERS = ['content-type', 'cache-control', 'retry-after']
