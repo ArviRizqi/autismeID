@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { FEATURES } from '../../config/features'
 import { siteConfig } from '../../config/site'
 
-const linkCls = 'flex min-h-touch items-center text-on-deep'
+const linkCls = 'flex min-h-touch items-center text-gray-300 hover:text-[var(--color-bg)]'
 
 export function Footer() {
   const { contact } = siteConfig
@@ -45,7 +45,7 @@ export function Footer() {
         </div>
         <div className="space-y-2 border-t border-line-footer pt-5 text-caption">
           <p>Informasi di situs ini bersifat edukasi dan tidak menggantikan konsultasi dengan tenaga kesehatan.</p>
-          <p>Dalam keadaan darurat, hubungi 112 atau segera ke IGD terdekat.</p>
+          <p>Dalam keadaan darurat segera ke IGD terdekat.</p>
           <p>© {siteConfig.year} AutismeID</p>
         </div>
       </div>

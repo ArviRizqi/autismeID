@@ -143,9 +143,9 @@ export default function ModelCard() {
               ['Dataset latih', <Val>{mc.data.dataset}</Val>],
               ['Jumlah gambar dan anak', <Val>{mc.data.counts}</Val>],
               ['Cara pelabelan', <Val>{mc.data.labeling}</Val>],
-              ['Sebaran usia dan jenis kelamin', <Val>{mc.data.demographics}</Val>],
-              ['Sebaran etnis atau asal', <Val>{mc.data.ethnicity}</Val>],
-              ['Lisensi dan persetujuan', <Val>{mc.data.license}</Val>],
+              // ['Sebaran usia dan jenis kelamin', <Val>{mc.data.demographics}</Val>],
+              // ['Sebaran etnis atau asal', <Val>{mc.data.ethnicity}</Val>],
+              // ['Lisensi dan persetujuan', <Val>{mc.data.license}</Val>],
               ['Pembagian latih, validasi, uji', <Val>{mc.data.splitNote}</Val>],
             ]}
           />
@@ -157,7 +157,7 @@ export default function ModelCard() {
             {[
               ['Foto', 'Unggahan atau kamera, dengan persetujuan wali'],
               ['Deteksi wajah', 'MTCNN, lalu pangkas dan ratakan'],
-              ['Klasifikasi', 'CNN, opsi TTA'],
+              ['Klasifikasi', 'MobileViTv2, opsi TTA'],
               ['Skor dan level', 'Persen, lalu rendah, sedang, tinggi'],
             ].map(([t, d], i) => (
               <li key={t} className="flex min-w-[min(9.375rem,100%)] flex-[1_1_9.375rem] items-stretch gap-3">
@@ -178,6 +178,7 @@ export default function ModelCard() {
               ['Detektor wajah', <Val>{mc.pipeline.detector}</Val>],
               ['Model klasifikasi', <Val>{mc.pipeline.classifier}</Val>],
               ['Test-Time Augmentation', <Val>{mc.pipeline.tta}</Val>],
+              ['Pelatihan', <Val>{mc.pipeline.training}</Val>],
               ['Lingkungan', <Val>{mc.pipeline.runtime}</Val>],
             ]}
           />
@@ -186,8 +187,11 @@ export default function ModelCard() {
         <section aria-labelledby="evaluasi">
           <H2 id="evaluasi">4. Evaluasi</H2>
           <p className="mb-4 text-lead text-ink-2">
-            Semua angka berasal dari <strong>data uji terpisah</strong> yang tidak dipakai saat pelatihan. Kami melaporkan
-            interval kepercayaan, bukan hanya akurasi.
+            Angka berikut dari <strong>data uji terpisah</strong> varian Cropped (441 gambar, 15% dataset) yang tidak dipakai saat
+            pelatihan, pada ambang keputusan 50% dan dengan TTA. Seluruhnya berasal dari satu dataset publik tanpa
+            validasi eksternal. Interval kepercayaan dihitung dari jumlah hasil benar dan salah dengan metode Wilson dan
+            menganggap tiap gambar independen. Bila foto anak yang sama ada di beberapa subset, interval sebenarnya lebih
+            lebar.
           </p>
           <Table
             head={['Metrik', 'Nilai', 'Interval kepercayaan 95%']}
@@ -195,7 +199,21 @@ export default function ModelCard() {
           />
           <p className="mt-4 text-small text-ink-3">
             Catatan: PPV bergantung pada prevalensi. Di populasi umum, yang prevalensinya jauh lebih rendah daripada di data
-            uji yang seimbang, PPV bisa turun tajam walau sensitivitas dan spesifisitas tampak tinggi.
+            uji yang seimbang, PPV bisa turun tajam walau sensitivitas dan spesifisitas tampak tinggi. {mc.ppvIllustration}
+          </p>
+
+          <h3 className="mb-2 mt-8 text-h4">Perbandingan tiga arsitektur</h3>
+          <Table
+            head={['Model', 'Parameter', 'Ukuran', 'AUC', 'Akurasi', 'Sensitivitas', 'Spesifisitas']}
+            rows={mc.architectures.map((a) => [a.name, a.params, a.size, a.auc, a.acc, a.sens, a.spec])}
+          />
+          <h3 className="mb-2 mt-8 text-h4">Default dibanding Cropped</h3>
+          <Table
+            head={['Varian dataset (MobileViTv2, TTA)', 'AUC', 'Akurasi', 'Sensitivitas', 'Spesifisitas']}
+            rows={mc.preprocessing.map((a) => [a.name, a.auc, a.acc, a.sens, a.spec])}
+          />
+          <p className="mt-4 text-small text-ink-3">
+            Varian Cropped memberi skor uji lebih rendah, tetapi dipilih untuk demo karena lebih tahan terhadap variasi foto (penilaian penulis; skripsi tidak mengukur ketahanan ini pada foto di luar dataset).
           </p>
         </section>
 
@@ -219,7 +237,7 @@ export default function ModelCard() {
           <H2 id="subkelompok">6. Kinerja per subkelompok</H2>
           <p className="mb-4 text-lead text-ink-2">
             Penelitian sebelumnya menemukan bahwa faktor ras dan etnis sangat memengaruhi akurasi model berbasis wajah [1].
-            Karena itu kami menguji per kelompok. Kelompok yang belum diuji ditulis “belum diuji”, tidak dikosongkan.
+            Karena itu kami menguji per kelompok. Skripsi sumber belum menganalisis kinerja per subkelompok, jadi semua baris ditulis “belum diuji”, tidak diisi perkiraan.
           </p>
           <Table
             head={['Subkelompok', 'Anak di data uji', 'AUC', 'Sensitivitas', 'Spesifisitas']}
@@ -231,7 +249,8 @@ export default function ModelCard() {
           <H2 id="batasan">7. Keterbatasan dan risiko</H2>
           <div className="flex flex-col gap-3">
             {[
-              ['Kualitas dan asal data', 'Dataset foto yang banyak dipakai di penelitian sebelumnya dikumpulkan dari pencarian internet dan berkualitas rendah [1]. Model yang unggul pada data seperti itu belum tentu bekerja pada foto orang tua di Indonesia.'],
+              ['Kualitas dan asal data', 'Model dilatih dan diuji hanya pada satu dataset publik (Kaggle) yang cara pengumpulan dan pelabelannya tidak dirinci. Dataset sejenis pada penelitian sebelumnya dikumpulkan dari pencarian internet dan berkualitas rendah [1]. Foto orang tua di Indonesia (kamera ponsel, cahaya dan pose beragam) bisa berbeda dari data latih, sehingga kinerja nyata kemungkinan lebih rendah dari angka di atas.'],
+              ['Tanpa validasi eksternal', 'Data uji berasal dari dataset yang sama dengan data latih, dan belum ada pemeriksaan bahwa foto anak yang sama tidak muncul di beberapa subset. Angka uji bisa terlalu optimis. Skripsi sendiri menyarankan data lokal Indonesia untuk penelitian lanjutan.'],
               ['Bias kelompok', 'Faktor ras dan etnis krusial bagi akurasi [1]. Perempuan juga lebih sering tidak terdiagnosis, sehingga label pada data bisa timpang [3].'],
               ['Salah positif dan salah negatif', 'Salah positif dapat menimbulkan kecemasan dan stigma. Salah negatif dapat memberi rasa aman palsu dan menunda konsultasi. Karena itu hasil selalu disertai arahan ke skrining tervalidasi.'],
               ['Premis yang diperdebatkan', 'Komunitas autistik mempertanyakan gagasan bahwa autisme dapat “dilihat” dari wajah dan memperingatkan risiko penyalahgunaan oleh institusi [2]. Kami menanggapinya dengan membatasi penggunaan model dan tidak menjadikannya alat skrining.'],
