@@ -1,74 +1,104 @@
 # AutismeID Web
 
-Frontend AutismeID: edukasi autisme, skrining M-CHAT-R/F, demo klasifikasi wajah (skor persen + level risiko), chat RAG bersumber, model card, dan direktori layanan.
+Antarmuka web untuk AutismeID, platform edukasi dan skrining awal autisme dalam Bahasa Indonesia.
 
-Stack: Vite, React 18, TypeScript, Tailwind CSS 3, react-router 6, Vitest. Deploy: Vercel.
+> **Catatan:** AutismeID adalah alat edukasi dan skrining awal, **bukan alat diagnosis**. Hasilnya tidak menggantikan penilaian tenaga profesional.
 
-## Menjalankan
+## Fitur
+
+- **Edukasi autisme**: konten pengenalan yang mudah dipahami.
+- **Skrining M-CHAT-R/F**: penghitung skor dengan algoritma resmi dan penjelasan hasil (rendah, sedang, tinggi).
+- **Demo klasifikasi wajah**: menampilkan skor persentase dan level risiko dari model ML.
+- **Chat RAG bersumber**: tanya jawab berbasis dokumen dengan rujukan sumber.
+- **Model card**: transparansi dataset, metrik, dan keterbatasan model.
+- **Direktori layanan**: daftar layanan terkait autisme.
+- **Aksesibilitas**: pengaturan ukuran teks dan mode tenang.
+
+## Tech Stack
+
+- Vite, React 18, TypeScript
+- Tailwind CSS 3
+- React Router 6
+- Vitest
+- Deploy: Vercel
+
+## Memulai
 
 ```bash
 npm install
-cp .env.example .env     # isi BACKEND_URL (dan PROXY_SECRET) bila layanan sudah ada
+cp .env.example .env   # isi BACKEND_URL (dan PROXY_SECRET) bila backend tersedia
 npm run dev
+```
+
+Pemeriksaan sebelum rilis:
+
+```bash
 npm run typecheck && npm test && npm run build
 ```
 
-## Keamanan alamat API (tanpa VITE_)
+Jika `BACKEND_URL` dikosongkan, aplikasi berjalan dalam mode contoh (simulasi di browser, hanya pada `npm run dev`).
 
-Browser **tidak pernah** tahu alamat layanan model-ai. Semua panggilan memakai `/api/*` di domain situs sendiri:
+## Arsitektur
 
-- **Produksi (Vercel):** `api/gateway.ts` meneruskan permintaan ke `BACKEND_URL` dan menambahkan `X-Proxy-Secret` dari `PROXY_SECRET`. Atur keduanya di Vercel > Project > Settings > Environment Variables (Production dan Preview). Jangan memakai awalan `VITE_`: variabel ber-awalan itu ikut dikirim ke browser.
-- **Pengembangan:** server dev Vite meneruskan `/api/*` ke `BACKEND_URL` dari `.env` (lihat `vite.config.ts`). Bila kosong, aplikasi masuk mode contoh (simulasi di browser, hanya pada `npm run dev`).
-- **Backend:** isi `PROXY_SECRET` yang sama di Secrets Space. Selama terisi, semua `/api/*` kecuali `/api/health` menolak permintaan tanpa rahasia itu (HTTP 403), sehingga alamat Space tidak bisa dipakai langsung untuk menghabiskan kuota.
-- Setelah build, cek bundel: `grep -r "hf.space" dist` tidak boleh menghasilkan apa pun.
+Frontend ini tidak memanggil layanan model secara langsung. Semua permintaan memakai `/api/*` pada domain situs sendiri:
 
-Batas yang berlaku lewat proxy Vercel: isi permintaan sekitar 4,5 MB (foto di atas 3,5 MB diperkecil otomatis di browser; PDF untuk halaman `/admin` maksimal sekitar 4 MB, untuk yang lebih besar unggah langsung ke Space dengan `curl` memakai `ADMIN_TOKEN` dan `X-Proxy-Secret`) dan waktu eksekusi 60 detik per permintaan (Space gratis yang sedang tidur bisa melewatinya pada permintaan pertama; coba lagi). Jawaban chat untuk pertanyaan baru memakai pekerjaan latar belakang + polling, jadi tidak terkena batas waktu ini.
+- **Produksi:** fungsi serverless Vercel (`api/gateway.ts`) meneruskan permintaan ke `BACKEND_URL` dan menambahkan header `X-Proxy-Secret` dari environment variable.
+- **Pengembangan:** server dev Vite meneruskan `/api/*` ke `BACKEND_URL` (lihat `vite.config.ts`).
 
-Rahasia lain (`GEMINI_API_KEY`, `ADMIN_TOKEN`, kunci Supabase) hanya ada di Secrets Space, tidak pernah di repo ini.
+Dengan pola ini, alamat dan kredensial backend tidak pernah masuk ke bundel browser. Jangan memakai awalan `VITE_` untuk nilai rahasia.
 
-## Saklar fitur ("Akan datang")
+### Kontrak API
 
-`src/config/features.ts` mengatur fitur yang belum dibuka: `chat`, `faq`, `directory`. Bila `false`, rutenya menampilkan
-halaman "Akan datang" (`pages/ComingSoon.tsx`), tautan menu diberi label "segera", dan tombol yang mengarah ke sana
-disembunyikan. Kode `Chat.tsx`, `Faq.tsx`, `Directory.tsx` tetap utuh. Untuk membuka: ubah nilainya menjadi `true`, jalankan
-`npm run build`, deploy. Buka `chat` setelah dokumen terunggah dan jawabannya kamu uji; buka `directory` hanya bila
-`src/data/directory.ts` berisi entri yang sudah diverifikasi.
+| Endpoint | Fungsi |
+| --- | --- |
+| `POST /api/predict` | Klasifikasi gambar (multipart: `image`, `use_tta`) |
+| `POST /api/chat` | Chat RAG (JSON: `message`, `history`) |
+| `GET /api/chat/jobs/:id` | Polling hasil chat |
+| `GET /api/faq` | Daftar FAQ |
+| `GET /api/health` | Health check |
+
+Tipe data ada di `src/types/api.ts`.
 
 ## Skrining M-CHAT-R/F
 
-Skor dihitung dengan algoritma resmi (`src/lib/scoring.ts`): butir 2, 5, 12 berisiko bila "Ya", 17 butir lain bila "Tidak"; 0-2 rendah, 3-7 sedang (perlu wawancara tindak lanjut), 8-20 tinggi.
+Skor dihitung dengan algoritma resmi di `src/lib/scoring.ts`: butir 2, 5, 12 berisiko bila dijawab "Ya", sedangkan 17 butir lainnya berisiko bila dijawab "Tidak".
 
-Pemilik instrumen mewajibkan butir dipakai utuh dan tidak diubah, dan memasukkannya ke perangkat lunak butuh izin penulis (lihat `src/data/screening.ts`). Karena itu 20 butir resmi **belum** dipasang. Selama itu `/skrining` menampilkan tautan ke formulir resmi (PDF bahasa Indonesia di mchatscreen.com) + penghitung skor + penjelasan hasil. Setelah izin didapat, tempel ke-20 butir persis ke `OFFICIAL_ITEMS` dan alur satu-pertanyaan-per-layar menyala otomatis. Kontak izin ada di berkas resmi.
+| Skor | Level |
+| --- | --- |
+| 0-2 | Rendah |
+| 3-7 | Sedang (perlu wawancara tindak lanjut) |
+| 8-20 | Tinggi |
 
-## Kontrak API (repo model-ai)
+Pemilik instrumen mewajibkan butir dipakai utuh, dan penggunaannya dalam perangkat lunak memerlukan izin penulis. Karena itu, 20 butir resmi belum dimasukkan ke repositori ini. Halaman `/skrining` saat ini menautkan ke formulir resmi dan menyediakan penghitung skor.
 
-- `POST /api/predict` (multipart: `image`, `use_tta`)
-- `POST /api/chat` (JSON: `message`, `history`) -> 200 dari arsip atau 202 `{job_id}`; `GET /api/chat/jobs/<id>`; `GET /api/faq`
-- `GET /api/health`; admin: `/api/documents*`, `/api/admin/status`, `/api/qa*`
+## Saklar Fitur
 
-Tipe ada di `src/types/api.ts`. Guardrail asli (darurat, di luar cakupan, tolak bila tanpa sumber) ada di API; mock hanya menirunya.
+`src/config/features.ts` mengatur fitur yang belum dibuka (`chat`, `faq`, `directory`). Bila bernilai `false`, rute menampilkan halaman "Akan datang". Ubah menjadi `true`, lalu build ulang untuk membukanya.
 
-## Struktur
+## Struktur Proyek
 
 ```
 src/
-  components/{ui,layout,chat}   komponen
-  pages/                        Home, Screening, AIDemo, Chat, Faq, Admin (/admin, tak ditautkan), ModelCard, Directory, NotFound
+  components/{ui,layout,chat}   komponen UI
+  pages/                        Home, Screening, AIDemo, Chat, Faq, ModelCard, Directory, NotFound
   api/                          proxy Vercel (gateway.ts)
-  lib/                          scoring, levels, storage, api/{client,mock}
-  hooks/                        useA11y (ukuran teks, mode tenang), useChat
-  data/ content/ config/        konten, direktori, kontak
-  styles/                       theme.css (token), globals.css
+  lib/                          scoring, levels, storage, klien API
+  hooks/                        useA11y, useChat
+  data/ content/ config/        konten, direktori, konfigurasi situs
+  styles/                       token tema dan gaya global
 ```
 
-Tema: variabel CSS di `src/styles/theme.css` dipetakan ke Tailwind. `data-calm` dan `data-text-size` mengatur mode tenang dan ukuran teks.
+## Status
 
-## Harus diisi sebelum rilis publik
+Proyek ini masih dalam pengembangan. Yang masih perlu dilengkapi:
 
-1. **Skrining**: `src/data/screening.ts` masih 5 butir CONTOH. Ganti dengan M-CHAT-R/F resmi (20 butir, cek lisensi, pakai algoritma resmi).
-2. **Ambang level**: `SCORE_THRESHOLDS` di `src/lib/scoring.ts` (35% dan 65%) hanya placeholder. Tetapkan dari validasi model.
-3. **Model card**: `src/content/modelCard.ts` (semua `[belum diisi]`): dataset, metrik + CI, subkelompok, privasi, dasar hukum.
-4. **Direktori**: `src/data/directory.ts` kosong di produksi; isi hanya layanan yang sudah diverifikasi.
-5. **Kontak dan peninjau**: `src/config/site.ts` (bagian disembunyikan bila kosong).
-6. **Verifikasi rujukan** di model card dan sumber chat (DOI, tahun, penulis), serta nomor darurat dan rujukan UU PDP.
-7. Suara individu autistik sebagai kontributor/peninjau konten.
+- [ ] Izin dan pemasangan 20 butir M-CHAT-R/F resmi
+- [ ] Penetapan ambang level dari hasil validasi model
+- [ ] Pengisian model card (dataset, metrik, subkelompok, privasi)
+- [ ] Direktori layanan yang sudah diverifikasi
+- [ ] Verifikasi rujukan dan nomor darurat
+- [ ] Peninjauan konten oleh individu autistik dan profesional
+
+## Lisensi
+
+Belum ditentukan.
