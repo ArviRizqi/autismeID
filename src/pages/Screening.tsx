@@ -261,7 +261,7 @@ function OfficialFormFlow() {
 export default function Screening() {
   return (
     <Page width="narrow">
-      <div className="mx-auto max-w-[47.5rem]">
+      <div className="mx-auto w-xl">
         <div className="rounded-xl border border-line bg-surface p-[clamp(1.5rem,5vw,3rem)]">
           {SCREENING_READY ? <Questionnaire /> : <OfficialFormFlow />}
         </div>
