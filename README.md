@@ -1,104 +1,70 @@
-# AutismeID Web
+# AutismeID
 
-Antarmuka web untuk AutismeID, platform edukasi dan skrining awal autisme dalam Bahasa Indonesia.
+Situs edukasi dan deteksi dini autisme untuk keluarga di Indonesia: informasi tumbuh kembang, skrining M-CHAT-R/F, demo klasifikasi wajah berbasis AI, tanya jawab bersumber, dan model card yang terbuka.
 
-> **Catatan:** AutismeID adalah alat edukasi dan skrining awal, **bukan alat diagnosis**. Hasilnya tidak menggantikan penilaian tenaga profesional.
+> AutismeID adalah proyek pribadi dan eksperimen riset. Hasilnya bukan diagnosis dan tidak menggantikan skrining atau pemeriksaan tenaga profesional.
+
+**Situs:** https://autisme.arvrzq.my.id
 
 ## Fitur
 
-- **Edukasi autisme**: konten pengenalan yang mudah dipahami.
-- **Skrining M-CHAT-R/F**: penghitung skor dengan algoritma resmi dan penjelasan hasil (rendah, sedang, tinggi).
-- **Demo klasifikasi wajah**: menampilkan skor persentase dan level risiko dari model ML.
-- **Chat RAG bersumber**: tanya jawab berbasis dokumen dengan rujukan sumber.
-- **Model card**: transparansi dataset, metrik, dan keterbatasan model.
-- **Direktori layanan**: daftar layanan terkait autisme.
-- **Aksesibilitas**: pengaturan ukuran teks dan mode tenang.
+- **Skrining M-CHAT-R/F** dengan perhitungan skor mengikuti algoritma resmi.
+- **Demo AI** yang menghitung skor dan level risiko dari foto wajah (MobileViTv2 dengan Test-Time Augmentation).
+- **Chat bersumber** yang menjawab dari dokumen referensi dan menolak bila tidak ada sumbernya.
+- **Model card** yang menjelaskan data, kinerja, batas, dan privasi model.
+- **Aksesibilitas:** ukuran teks, mode tenang, dan navigasi keyboard.
 
-## Tech Stack
+## Teknologi
 
-- Vite, React 18, TypeScript
-- Tailwind CSS 3
-- React Router 6
-- Vitest
-- Deploy: Vercel
+Vite, React 18, TypeScript, Tailwind CSS 3, React Router 6, Vitest. Dideploy di Vercel. Layanan model dan chat ada di repositori terpisah (Flask di Hugging Face Space).
 
-## Memulai
+## Menjalankan
 
 ```bash
 npm install
-cp .env.example .env   # isi BACKEND_URL (dan PROXY_SECRET) bila backend tersedia
+cp .env.example .env    # isi BACKEND_URL dan PROXY_SECRET bila layanan model sudah ada
 npm run dev
 ```
 
-Pemeriksaan sebelum rilis:
+Tanpa `BACKEND_URL`, `npm run dev` memakai mode contoh (simulasi di browser).
+
+Pemeriksaan sebelum deploy:
 
 ```bash
 npm run typecheck && npm test && npm run build
 ```
 
-Jika `BACKEND_URL` dikosongkan, aplikasi berjalan dalam mode contoh (simulasi di browser, hanya pada `npm run dev`).
+## Konfigurasi
 
-## Arsitektur
+| Variabel | Fungsi | Di mana |
+|---|---|---|
+| `BACKEND_URL` | Alamat layanan model | Vercel (server) dan `.env` |
+| `PROXY_SECRET` | Rahasia bersama dengan backend | Vercel (server) dan Secrets Space |
 
-Frontend ini tidak memanggil layanan model secara langsung. Semua permintaan memakai `/api/*` pada domain situs sendiri:
+Jangan memakai awalan `VITE_` untuk keduanya, karena variabel berawalan itu ikut terkirim ke browser. Semua panggilan browser memakai `/api/*` di domain situs sendiri, lalu `api/gateway.ts` meneruskannya ke backend dengan menambahkan `X-Proxy-Secret`. Alamat Space tidak pernah sampai ke browser.
 
-- **Produksi:** fungsi serverless Vercel (`api/gateway.ts`) meneruskan permintaan ke `BACKEND_URL` dan menambahkan header `X-Proxy-Secret` dari environment variable.
-- **Pengembangan:** server dev Vite meneruskan `/api/*` ke `BACKEND_URL` (lihat `vite.config.ts`).
-
-Dengan pola ini, alamat dan kredensial backend tidak pernah masuk ke bundel browser. Jangan memakai awalan `VITE_` untuk nilai rahasia.
-
-### Kontrak API
-
-| Endpoint | Fungsi |
-| --- | --- |
-| `POST /api/predict` | Klasifikasi gambar (multipart: `image`, `use_tta`) |
-| `POST /api/chat` | Chat RAG (JSON: `message`, `history`) |
-| `GET /api/chat/jobs/:id` | Polling hasil chat |
-| `GET /api/faq` | Daftar FAQ |
-| `GET /api/health` | Health check |
-
-Tipe data ada di `src/types/api.ts`.
-
-## Skrining M-CHAT-R/F
-
-Skor dihitung dengan algoritma resmi di `src/lib/scoring.ts`: butir 2, 5, 12 berisiko bila dijawab "Ya", sedangkan 17 butir lainnya berisiko bila dijawab "Tidak".
-
-| Skor | Level |
-| --- | --- |
-| 0-2 | Rendah |
-| 3-7 | Sedang (perlu wawancara tindak lanjut) |
-| 8-20 | Tinggi |
-
-Pemilik instrumen mewajibkan butir dipakai utuh, dan penggunaannya dalam perangkat lunak memerlukan izin penulis. Karena itu, 20 butir resmi belum dimasukkan ke repositori ini. Halaman `/skrining` saat ini menautkan ke formulir resmi dan menyediakan penghitung skor.
-
-## Saklar Fitur
-
-`src/config/features.ts` mengatur fitur yang belum dibuka (`chat`, `faq`, `directory`). Bila bernilai `false`, rute menampilkan halaman "Akan datang". Ubah menjadi `true`, lalu build ulang untuk membukanya.
-
-## Struktur Proyek
+## Struktur
 
 ```
 src/
-  components/{ui,layout,chat}   komponen UI
-  pages/                        Home, Screening, AIDemo, Chat, Faq, ModelCard, Directory, NotFound
-  api/                          proxy Vercel (gateway.ts)
-  lib/                          scoring, levels, storage, klien API
-  hooks/                        useA11y, useChat
-  data/ content/ config/        konten, direktori, konfigurasi situs
-  styles/                       token tema dan gaya global
+  pages/        Home, Screening, AIDemo, Chat, ModelCard, Directory, Admin
+  components/   komponen UI, layout, dan chat
+  lib/          scoring, klien API, mock
+  content/      model card dan teks
+  data/         konten statis
+  config/       saklar fitur dan kontak situs
+api/            proxy Vercel (gateway.ts)
 ```
 
-## Status
+`src/config/features.ts` mengatur fitur yang belum dibuka (`chat`, `faq`, `directory`). Bila `false`, rutenya menampilkan halaman "Akan datang".
 
-Proyek ini masih dalam pengembangan. Yang masih perlu dilengkapi:
+## Catatan penting
 
-- [ ] Izin dan pemasangan 20 butir M-CHAT-R/F resmi
-- [ ] Penetapan ambang level dari hasil validasi model
-- [ ] Pengisian model card (dataset, metrik, subkelompok, privasi)
-- [ ] Direktori layanan yang sudah diverifikasi
-- [ ] Verifikasi rujukan dan nomor darurat
-- [ ] Peninjauan konten oleh individu autistik dan profesional
+- **M-CHAT-R/F:** pemilik instrumen mewajibkan butir dipakai utuh, dan penggunaannya di perangkat lunak butuh izin penulis. Selama izin belum ada, `/skrining` menautkan ke formulir resmi dan menyediakan penghitung skor.
+- **Model card:** isi dan angkanya ada di `src/content/modelCard.ts`, bersumber dari skripsi pengembangan model.
+- **Batas level risiko** (40% dan 70%) ditetapkan manual, belum diturunkan dari kurva ROC.
+- **Direktori layanan** hanya diisi dengan data yang sudah diverifikasi.
 
-## Lisensi
+## Pengembang
 
-Belum ditentukan.
+Arvi Rizqi Fadhila, Informatika, Universitas Amikom Yogyakarta.
